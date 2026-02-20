@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alokasi Frekuensi Radio Amatir — PM Kominfo No. 17/2018</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;600;800&display=swap');
+
+  :root {
+    --bg: #080c14;
+    --surface: #0d1520;
+    --surface2: #111d2e;
+    --border: #1a3050;
+    --accent: #00e5ff;
+    --accent2: #00ff9d;
+    --accent3: #ff6b35;
+    --warn: #ff3b5c;
+    --text: #c8dff0;
+    --text-dim: #4a7090;
+    --primer: #00e5ff;
+    --sekunder: #ffd700;
+    --glow: 0 0 20px rgba(0,229,255,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.05) 2px,
+      rgba(0,0,0,0.05) 4px
+    );
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* Grid background */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 50px;
+    position: relative;
+  }
+
+  .header-badge {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.2);
+    padding: 6px 14px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: clamp(28px, 5vw, 48px);
+    line-height: 1.1;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #ffffff 0%, var(--accent) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+
+  /* Decorative line */
+  .deco-line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .deco-line::before, .deco-line::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .deco-line span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 3px;
+  }
+
+  /* Input Panel */
+  .input-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 36px;
+    margin-bottom: 30px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  }
+
+  .input-panel::before {
+    content: '> FREKUENSI LOOKUP';
+    position: absolute;
+    top: -1px;
+    left: 20px;
+    background: var(--surface);
+    padding: 0 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+  }
+
+  .field-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  input[type="number"] {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 22px;
+    padding: 14px 18px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+  }
+
+  input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+  }
+
+  input[type="number"]::placeholder {
+    color: var(--text-dim);
+    font-size: 16px;
+  }
+
+  select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 16px;
+    padding: 14px 18px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    min-width: 110px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2300e5ff' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  select:focus { border-color: var(--accent); }
+
+  button {
+    background: var(--accent);
+    color: var(--bg);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    white-space: nowrap;
+  }
+
+  button:hover {
+    background: var(--accent2);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0,255,157,0.4);
+  }
+
+  button:active { transform: translateY(0); }
+
+  /* Result Panel */
+  .result-panel {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-panel.visible { display: block; }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px 36px;
+    margin-bottom: 12px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  }
+
+  .result-card.success {
+    border-color: rgba(0,229,255,0.4);
+    background: linear-gradient(135deg, rgba(0,229,255,0.05) 0%, var(--surface) 40%);
+  }
+
+  .result-card.fail {
+    border-color: rgba(255,59,92,0.4);
+    background: linear-gradient(135deg, rgba(255,59,92,0.05) 0%, var(--surface) 40%);
+  }
+
+  .result-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  .status-dot.ok { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+  .status-dot.ng { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .status-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .status-label.ok { color: var(--accent2); }
+  .status-label.ng { color: var(--warn); }
+
+  .freq-display {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(28px, 5vw, 42px);
+    color: var(--accent);
+    margin-bottom: 24px;
+    text-shadow: var(--glow);
+    letter-spacing: 2px;
+  }
+
+  .fail-message {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .fail-message strong {
+    color: var(--warn);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* Info grid */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .info-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+  }
+
+  .info-key {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .info-val {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--text);
+  }
+
+  .info-val.highlight { color: var(--accent); }
+
+  .badge-category {
+    display: inline-block;
+    padding: 3px 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+
+  .badge-category.primer {
+    background: rgba(0,229,255,0.15);
+    border: 1px solid rgba(0,229,255,0.4);
+    color: var(--primer);
+  }
+
+  .badge-category.sekunder {
+    background: rgba(255,215,0,0.15);
+    border: 1px solid rgba(255,215,0,0.4);
+    color: var(--sekunder);
+  }
+
+  /* Segments table */
+  .segments-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    margin-top: 20px;
+  }
+
+  .segment-row {
+    display: grid;
+    grid-template-columns: 1.6fr 0.8fr 0.7fr 1.2fr;
+    gap: 4px;
+    padding: 10px 14px;
+    border-left: 3px solid transparent;
+    font-size: 13px;
+    align-items: center;
+    background: var(--bg);
+    margin-bottom: 4px;
+    transition: background 0.15s;
+  }
+
+  .segment-row.match {
+    border-left-color: var(--accent2);
+    background: rgba(0,255,157,0.05);
+  }
+
+  .segment-row.header {
+    background: var(--surface2);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-left-color: transparent;
+  }
+
+  .seg-freq { font-family: 'Share Tech Mono', monospace; color: var(--accent); font-size: 12px; }
+  .seg-mode { color: var(--accent2); font-size: 12px; }
+  .seg-app { color: var(--text); font-size: 12px; }
+
+  /* Eligibility badges */
+  .eligibility {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .elig-badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border: 1px solid;
+  }
+
+  .elig-badge.yes {
+    border-color: rgba(0,229,255,0.4);
+    color: var(--accent);
+    background: rgba(0,229,255,0.08);
+  }
+
+  .elig-badge.no {
+    border-color: rgba(74,112,144,0.4);
+    color: var(--text-dim);
+    background: transparent;
+    text-decoration: line-through;
+    opacity: 0.5;
+  }
+
+  /* Hint */
+  .quick-ref {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px 28px;
+    margin-top: 30px;
+  }
+
+  .quick-ref-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .band-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .band-chip {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .band-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,229,255,0.05);
+  }
+
+  /* Keterangan */
+  .keterangan {
+    margin-top: 20px;
+    padding: 16px 20px;
+    background: rgba(0,0,0,0.3);
+    border-left: 3px solid var(--border);
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 50px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    line-height: 2;
+  }
+
+  @media (max-width: 600px) {
+    .input-row { flex-direction: column; }
+    .segment-row { grid-template-columns: 1fr 1fr; font-size: 11px; }
+    .input-panel { padding: 24px 20px; }
+    .result-card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="header-badge">PM KOMINFO NO. 17 TAHUN 2018</div>
+    <h1>Alokasi Frekuensi<br>Radio Amatir</h1>
+    <p class="subtitle">Kegiatan Amatir Radio &amp; Komunikasi Radio Antar Penduduk</p>
+    <div class="deco-line"><span>▸ SISTEM LOOKUP</span></div>
+  </header>
+
+  <!-- Input -->
+  <div class="input-panel">
+    <div class="input-row">
+      <div class="field-group">
+        <label>Masukkan Frekuensi</label>
+        <input type="number" id="freqInput" placeholder="Contoh: 145.000" step="any" min="0">
+      </div>
+      <div class="field-group" style="flex:0">
+        <label>Satuan</label>
+        <select id="unitSelect">
+          <option value="MHz">MHz</option>
+          <option value="kHz">kHz</option>
+          <option value="GHz">GHz</option>
+        </select>
+      </div>
+      <button onclick="lookup()">CARI</button>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-panel" id="resultPanel"></div>
+
+  <!-- Quick Reference -->
+  <div class="quick-ref">
+    <div class="quick-ref-title">▸ Pita Frekuensi Amatir Radio (Klik untuk Isi Otomatis)</div>
+    <div class="band-chips" id="bandChips"></div>
+  </div>
+
+  <footer>
+    Berdasarkan Peraturan Menteri Komunikasi dan Informatika RI Nomor 17 Tahun 2018<br>
+    Tentang Kegiatan Amatir Radio dan Komunikasi Radio Antar Penduduk<br>
+    <span style="color:var(--accent)">ORARI · RAPI</span>
+    © 2026 by <a href="https://example.com">Benny C/YC0SPU</a> is licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+  </footer>
+</div>
+
+<script>
+// ======================================================
+// DATA ALOKASI FREKUENSI RADIO AMATIR
+// Sumber: PM Kominfo No. 17 Tahun 2018, Lampiran II
+// Semua frekuensi dalam MHz
+// ======================================================
+
+const AMATEUR_BANDS = [
+  // LF
+  { band: '2200 m', freq: 'LF', cat: 'Sekunder', lo: 0.1357, hi: 0.1378, segments: [
+    { lo: 0.1357, hi: 0.1378, bw: 500, mode: 'CW, DM', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: false }
+  ]},
+  // MF
+  { band: '630 m', freq: 'MF', cat: 'Sekunder', lo: 0.472, hi: 0.479, segments: [
+    { lo: 0.472, hi: 0.479, bw: 500, mode: 'CW, DM', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: false }
+  ]},
+  // 160 m
+  { band: '160 m', freq: 'HF', cat: 'Primer', lo: 1.8, hi: 2.0, segments: [
+    { lo: 1.800, hi: 1.835, bw: 200, mode: 'CW', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: false },
+    { lo: 1.835, hi: 1.850, bw: 500, mode: 'DM', app: 'Komunikasi Digital', penegak: true, penggalang: true, siaga: false },
+    { lo: 1.850, hi: 2.000, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: false }
+  ]},
+  // 80 m
+  { band: '80 m', freq: 'HF', cat: 'Primer', lo: 3.5, hi: 3.9, segments: [
+    { lo: 3.500, hi: 3.510, bw: 200, mode: 'CW', app: 'DX Window', penegak: true, penggalang: true, siaga: true },
+    { lo: 3.510, hi: 3.560, bw: 200, mode: 'CW', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 3.560, hi: 3.580, bw: 500, mode: 'DM', app: 'Komunikasi Digital', penegak: true, penggalang: true, siaga: true },
+    { lo: 3.580, hi: 3.600, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 3.600, hi: 3.650, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler / Emergency CoA 3600 kHz', penegak: true, penggalang: true, siaga: true },
+    { lo: 3.650, hi: 3.700, bw: 6000, mode: 'AM', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 3.700, hi: 3.775, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 3.775, hi: 3.800, bw: 3000, mode: 'Semua Mode', app: 'DX Window', penegak: true, penggalang: true, siaga: true },
+    { lo: 3.800, hi: 3.900, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler / ORARI Nusantara Net 3830 kHz', penegak: true, penggalang: true, siaga: true }
+  ]},
+  // 60 m
+  { band: '60 m', freq: 'HF', cat: 'Sekunder', lo: 5.3515, hi: 5.3665, segments: [
+    { lo: 5.3515, hi: 5.355, bw: 500, mode: 'CW, DM', app: 'Komunikasi Reguler', penegak: true, penggalang: false, siaga: false },
+    { lo: 5.355, hi: 5.360, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Digital', penegak: true, penggalang: false, siaga: false },
+    { lo: 5.360, hi: 5.3665, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler', penegak: true, penggalang: false, siaga: false }
+  ]},
+  // 40 m
+  { band: '40 m', freq: 'HF', cat: 'Primer', lo: 7.0, hi: 7.2, segments: [
+    { lo: 7.000, hi: 7.030, bw: 200, mode: 'CW', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 7.030, hi: 7.040, bw: 500, mode: 'CW, DM', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 7.040, hi: 7.055, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 7.055, hi: 7.070, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler / ORARI Nusantara Net 7055 kHz', penegak: true, penggalang: true, siaga: true },
+    { lo: 7.070, hi: 7.080, bw: 500, mode: 'DM', app: 'Komunikasi Digital', penegak: true, penggalang: true, siaga: true },
+    { lo: 7.080, hi: 7.090, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 7.090, hi: 7.100, bw: 3000, mode: 'Semua Mode', app: 'DX Window', penegak: true, penggalang: true, siaga: true },
+    { lo: 7.100, hi: 7.175, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler / Emergency CoA 7110 kHz', penegak: true, penggalang: true, siaga: true },
+    { lo: 7.175, hi: 7.200, bw: 3000, mode: 'Semua Mode', app: 'DX Window', penegak: true, penggalang: true, siaga: true }
+  ]},
+  // 30 m
+  { band: '30 m', freq: 'HF', cat: 'Sekunder', lo: 10.1, hi: 10.15, segments: [
+    { lo: 10.100, hi: 10.116, bw: 200, mode: 'CW', app: 'Komunikasi Reguler', penegak: true, penggalang: false, siaga: false },
+    { lo: 10.116, hi: 10.134, bw: 500, mode: 'CW, DM', app: 'Komunikasi Reguler / Emergency CoA 10116 kHz', penegak: true, penggalang: false, siaga: false },
+    { lo: 10.134, hi: 10.142, bw: 500, mode: 'DM', app: 'Komunikasi Digital', penegak: true, penggalang: false, siaga: false },
+    { lo: 10.142, hi: 10.150, bw: 500, mode: 'CW, DM', app: 'Komunikasi Reguler', penegak: true, penggalang: false, siaga: false }
+  ]},
+  // 20 m
+  { band: '20 m', freq: 'HF', cat: 'Primer', lo: 14.0, hi: 14.35, segments: [
+    { lo: 14.000, hi: 14.070, bw: 200, mode: 'CW', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: false },
+    { lo: 14.070, hi: 14.099, bw: 500, mode: 'DM', app: 'Komunikasi Digital', penegak: true, penggalang: true, siaga: false },
+    { lo: 14.099, hi: 14.101, bw: 200, mode: 'CW', app: 'International Beacon Project', penegak: true, penggalang: true, siaga: false },
+    { lo: 14.101, hi: 14.150, bw: 500, mode: 'DM/Semua Mode', app: 'Komunikasi Digital / Reguler', penegak: true, penggalang: true, siaga: false },
+    { lo: 14.150, hi: 14.300, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler', penegak: true, penggalang: false, siaga: false },
+    { lo: 14.300, hi: 14.350, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler / Emergency CoA 14300 kHz', penegak: true, penggalang: false, siaga: false }
+  ]},
+  // 17 m
+  { band: '17 m', freq: 'HF', cat: 'Primer', lo: 18.068, hi: 18.168, segments: [
+    { lo: 18.068, hi: 18.095, bw: 200, mode: 'CW', app: 'Komunikasi Reguler', penegak: true, penggalang: false, siaga: false },
+    { lo: 18.095, hi: 18.109, bw: 500, mode: 'DM', app: 'Komunikasi Digital', penegak: true, penggalang: false, siaga: false },
+    { lo: 18.109, hi: 18.111, bw: 200, mode: 'CW', app: 'International Beacon Project', penegak: true, penggalang: false, siaga: false },
+    { lo: 18.111, hi: 18.168, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler / Emergency CoA 18160 kHz', penegak: true, penggalang: false, siaga: false }
+  ]},
+  // 15 m
+  { band: '15 m', freq: 'HF', cat: 'Primer', lo: 21.0, hi: 21.45, segments: [
+    { lo: 21.000, hi: 21.070, bw: 200, mode: 'CW', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 21.070, hi: 21.110, bw: 500, mode: 'DM', app: 'Komunikasi Digital', penegak: true, penggalang: true, siaga: true },
+    { lo: 21.110, hi: 21.125, bw: 500, mode: 'CW, DM', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 21.125, hi: 21.149, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 21.149, hi: 21.151, bw: 200, mode: 'CW', app: 'International Beacon Project', penegak: true, penggalang: true, siaga: true },
+    { lo: 21.151, hi: 21.450, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler / Emergency CoA 21360 kHz', penegak: true, penggalang: true, siaga: false }
+  ]},
+  // 12 m
+  { band: '12 m', freq: 'HF', cat: 'Primer', lo: 24.89, hi: 24.99, segments: [
+    { lo: 24.890, hi: 24.910, bw: 500, mode: 'CW, DM', app: 'Komunikasi Reguler', penegak: true, penggalang: false, siaga: false },
+    { lo: 24.910, hi: 24.929, bw: 500, mode: 'DM', app: 'Komunikasi Digital', penegak: true, penggalang: false, siaga: false },
+    { lo: 24.929, hi: 24.931, bw: 200, mode: 'CW', app: 'International Beacon Project', penegak: true, penggalang: false, siaga: false },
+    { lo: 24.931, hi: 24.990, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler', penegak: true, penggalang: false, siaga: false }
+  ]},
+  // 10 m
+  { band: '10 m', freq: 'HF', cat: 'Primer', lo: 28.0, hi: 29.7, segments: [
+    { lo: 28.000, hi: 28.070, bw: 200, mode: 'CW', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 28.070, hi: 28.120, bw: 500, mode: 'DM', app: 'Komunikasi Digital', penegak: true, penggalang: true, siaga: true },
+    { lo: 28.120, hi: 28.150, bw: 500, mode: 'CW, DM', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 28.150, hi: 28.199, bw: 500, mode: 'DM', app: 'Komunikasi Digital', penegak: true, penggalang: true, siaga: true },
+    { lo: 28.199, hi: 28.201, bw: 200, mode: 'CW', app: 'International Beacon Project', penegak: true, penggalang: true, siaga: true },
+    { lo: 28.201, hi: 28.320, bw: 3000, mode: 'Semua Mode', app: 'Beacons', penegak: true, penggalang: true, siaga: true },
+    { lo: 28.320, hi: 28.360, bw: 6000, mode: 'Semua Mode', app: 'DV Center / Komunikasi Reguler / Emergency CoA 28360 kHz', penegak: true, penggalang: true, siaga: true },
+    { lo: 28.360, hi: 29.000, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler / Image CoA 28680 kHz', penegak: true, penggalang: true, siaga: true },
+    { lo: 29.000, hi: 29.300, bw: 6000, mode: 'Semua Mode', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 29.300, hi: 29.510, bw: 6000, mode: 'Semua Mode', app: 'Komunikasi Satelit', penegak: true, penggalang: true, siaga: true },
+    { lo: 29.520, hi: 29.590, bw: 6000, mode: 'FM, DV', app: 'Input Repeater (9 kanal, spasi 10 kHz)', penegak: true, penggalang: true, siaga: true },
+    { lo: 29.590, hi: 29.620, bw: 6000, mode: 'FM, DV', app: 'Frekuensi Pusat Mode FM', penegak: true, penggalang: true, siaga: true },
+    { lo: 29.620, hi: 29.700, bw: 6000, mode: 'FM, DV', app: 'Output Repeater (9 kanal, spasi 10 kHz)', penegak: true, penggalang: true, siaga: true }
+  ]},
+  // VHF 6 m
+  { band: '6 m', freq: 'VHF', cat: 'Primer', lo: 50.0, hi: 54.0, segments: [
+    { lo: 50.000, hi: 50.100, bw: 500, mode: 'CW', app: 'Beacons', penegak: true, penggalang: true, siaga: false },
+    { lo: 50.100, hi: 50.125, bw: 3000, mode: 'Semua Mode', app: 'DX Window', penegak: true, penggalang: true, siaga: false },
+    { lo: 50.125, hi: 50.350, bw: 3000, mode: 'Semua Mode', app: 'Komunikasi Reguler / Digital', penegak: true, penggalang: true, siaga: false },
+    { lo: 50.350, hi: 50.500, bw: 3000, mode: 'Semua Mode', app: 'Beacons', penegak: true, penggalang: true, siaga: false },
+    { lo: 50.500, hi: 54.000, bw: 12000, mode: 'Semua Mode / FM, DV', app: 'Komunikasi Reguler / Input-Output Repeater', penegak: true, penggalang: true, siaga: false }
+  ]},
+  // VHF 2 m
+  { band: '2 m', freq: 'VHF', cat: 'Primer', lo: 144.0, hi: 148.0, segments: [
+    { lo: 144.000, hi: 144.025, bw: 16000, mode: 'Semua Mode', app: 'Komunikasi Satelit', penegak: true, penggalang: true, siaga: true },
+    { lo: 144.025, hi: 144.150, bw: 16000, mode: 'Semua Mode', app: 'EME and Weak Signal', penegak: true, penggalang: true, siaga: true },
+    { lo: 144.150, hi: 144.400, bw: 16000, mode: 'DM', app: 'Komunikasi Digital', penegak: true, penggalang: true, siaga: true },
+    { lo: 144.400, hi: 145.000, bw: 16000, mode: 'Semua Mode', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 145.000, hi: 145.800, bw: 16000, mode: 'FM, DV', app: 'Frekuensi Panggilan Nasional 145.000 / Keperluan Organisasi', penegak: true, penggalang: true, siaga: true },
+    { lo: 145.800, hi: 146.000, bw: 16000, mode: 'Semua Mode', app: 'Komunikasi Satelit', penegak: true, penggalang: true, siaga: true },
+    { lo: 146.020, hi: 146.400, bw: 16000, mode: 'FM, DV', app: 'Input Repeater (Split 600 kHz)', penegak: true, penggalang: true, siaga: true },
+    { lo: 146.400, hi: 146.600, bw: 16000, mode: 'FM, DV', app: 'Experimental / Aux Repeater / Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 146.620, hi: 148.000, bw: 16000, mode: 'FM, DV', app: 'Output Repeater / Emergency CoA 147.000 MHz', penegak: true, penggalang: true, siaga: true }
+  ]},
+  // UHF 70 cm
+  { band: '70 cm', freq: 'UHF', cat: 'Sekunder', lo: 430.0, hi: 438.0, segments: [
+    { lo: 430.000, hi: 430.980, bw: 16000, mode: 'FM, DV', app: 'Repeater Input (Split 4 MHz)', penegak: true, penggalang: true, siaga: true },
+    { lo: 431.000, hi: 432.000, bw: 16000, mode: 'Semua Mode', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 432.000, hi: 432.025, bw: 16000, mode: 'Semua Mode', app: 'EME', penegak: true, penggalang: true, siaga: true },
+    { lo: 432.025, hi: 432.100, bw: 16000, mode: 'DM', app: 'Komunikasi Digital', penegak: true, penggalang: true, siaga: true },
+    { lo: 432.100, hi: 432.300, bw: 16000, mode: 'Semua Mode', app: 'Experimental / Aux Repeater Link', penegak: true, penggalang: true, siaga: true },
+    { lo: 432.300, hi: 432.500, bw: 16000, mode: 'Semua Mode', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 432.520, hi: 433.000, bw: 16000, mode: 'Semua Mode', app: 'Output Repeater (Split 5 MHz)', penegak: true, penggalang: true, siaga: true },
+    { lo: 434.000, hi: 434.980, bw: 16000, mode: 'FM, DV', app: 'Output Repeater (Split 4 MHz)', penegak: true, penggalang: true, siaga: true },
+    { lo: 435.000, hi: 437.500, bw: 16000, mode: 'Semua Mode', app: 'Komunikasi Satelit', penegak: true, penggalang: true, siaga: true },
+    { lo: 437.520, hi: 438.000, bw: 16000, mode: 'FM, DV', app: 'Input Repeater (Split 5 MHz)', penegak: true, penggalang: true, siaga: true }
+  ]},
+  // 23 cm (GHz)
+  { band: '23 cm', freq: 'UHF/SHF', cat: 'Sekunder', lo: 1240, hi: 1300, segments: [
+    { lo: 1240, hi: 1260, bw: 20000, mode: 'Semua Mode', app: 'Komunikasi Reguler', penegak: true, penggalang: true, siaga: true },
+    { lo: 1260, hi: 1270, bw: 20000, mode: 'Semua Mode', app: 'Komunikasi Satelit', penegak: true, penggalang: true, siaga: true },
+    { lo: 1270, hi: 1300, bw: 20000, mode: 'Semua Mode', app: 'Komunikasi Reguler / EME', penegak: true, penggalang: true, siaga: true }
+  ], unit: 'MHz'},
+  // 13 cm
+  { band: '13 cm', freq: 'SHF', cat: 'Sekunder', lo: 2300, hi: 2450, segments: [
+    { lo: 2300, hi: 2450, bw: 50000, mode: 'Semua Mode', app: 'Komunikasi Reguler / Satelit / Broadband / EME', penegak: true, penggalang: true, siaga: true }
+  ], unit: 'MHz'},
+  // 9 cm
+  { band: '9 cm', freq: 'SHF', cat: 'Sekunder', lo: 3300, hi: 3500, segments: [
+    { lo: 3300, hi: 3500, bw: 1e8, mode: 'Semua Mode', app: 'Komunikasi Reguler / Satelit / Broadband / EME', penegak: true, penggalang: true, siaga: true }
+  ], unit: 'MHz'},
+  // 5 cm
+  { band: '5 cm', freq: 'SHF', cat: 'Sekunder', lo: 5650, hi: 5850, segments: [
+    { lo: 5650, hi: 5850, bw: 1e8, mode: 'Semua Mode', app: 'Komunikasi Reguler / Satelit / Broadband / EME', penegak: true, penggalang: true, siaga: true }
+  ], unit: 'MHz'},
+  // 3 cm
+  { band: '3 cm', freq: 'SHF', cat: 'Sekunder', lo: 10000, hi: 10500, segments: [
+    { lo: 10000, hi: 10500, bw: 1e8, mode: 'Semua Mode', app: 'Broadband / Komunikasi Satelit', penegak: true, penggalang: true, siaga: false }
+  ], unit: 'MHz'},
+  // 1.2 cm
+  { band: '1.2 cm', freq: 'SHF', cat: 'Primer/Sekunder', lo: 24000, hi: 24250, segments: [
+    { lo: 24000, hi: 24250, bw: 1e8, mode: 'Semua Mode', app: 'Broadband / Komunikasi Satelit / Beacon', penegak: true, penggalang: true, siaga: false }
+  ], unit: 'MHz'},
+  // EHF 6 mm
+  { band: '6 mm', freq: 'EHF', cat: 'Primer', lo: 47000, hi: 47200, segments: [
+    { lo: 47000, hi: 47200, bw: 1e8, mode: 'Semua Mode', app: 'Broadband / Satelit', penegak: true, penggalang: true, siaga: false }
+  ], unit: 'MHz'},
+  // 4 mm
+  { band: '4 mm', freq: 'EHF', cat: 'Sekunder/Primer', lo: 76000, hi: 81000, segments: [
+    { lo: 76000, hi: 81000, bw: 1e8, mode: 'Semua Mode', app: 'NB CoA / Satelit / Broadband / Komunikasi Reguler', penegak: true, penggalang: true, siaga: false }
+  ], unit: 'MHz'},
+];
+
+// KRAP bands (Komunikasi Radio Antar Penduduk)
+const KRAP_BANDS = [
+  { band: 'KRAP HF', lo: 26.960, hi: 27.410, desc: 'CB / KRAP HF (26.960–27.410 MHz), 40 kanal, USB, 12W PEP' },
+  { band: 'KRAP VHF', lo: 142.000, hi: 143.600, desc: 'KRAP VHF (142.000–143.600 MHz), 75 kanal, FM, 25–50W' }
+];
+
+// Convert input to MHz
+function toMHz(val, unit) {
+  if (unit === 'kHz') return val / 1000;
+  if (unit === 'GHz') return val * 1000;
+  return val; // MHz
+}
+
+function formatFreq(mhz) {
+  if (mhz >= 1000) return (mhz / 1000).toFixed(4) + ' GHz';
+  if (mhz < 1) return (mhz * 1000).toFixed(3) + ' kHz';
+  return mhz.toFixed(4) + ' MHz';
+}
+
+function lookup() {
+  const val = parseFloat(document.getElementById('freqInput').value);
+  const unit = document.getElementById('unitSelect').value;
+  const panel = document.getElementById('resultPanel');
+
+  if (isNaN(val) || val <= 0) {
+    panel.className = 'result-panel visible';
+    panel.innerHTML = `<div class="result-card fail">
+      <div class="result-status"><div class="status-dot ng"></div><div class="status-label ng">INPUT TIDAK VALID</div></div>
+      <p class="fail-message">Masukkan nilai frekuensi yang valid.</p>
+    </div>`;
+    return;
+  }
+
+  const freqMHz = toMHz(val, unit);
+
+  // Search amateur bands
+  let foundBand = null;
+  let matchedSegments = [];
+
+  for (const b of AMATEUR_BANDS) {
+    // Band internal unit - all normalized to MHz
+    const lo = b.unit === 'MHz' ? b.lo : b.lo; // all already in MHz
+    const hi = b.unit === 'MHz' ? b.hi : b.hi;
+    if (freqMHz >= lo && freqMHz <= hi) {
+      foundBand = b;
+      matchedSegments = b.segments.filter(s => freqMHz >= s.lo && freqMHz <= s.hi);
+      break;
+    }
+  }
+
+  // Check KRAP
+  let foundKRAP = null;
+  for (const k of KRAP_BANDS) {
+    if (freqMHz >= k.lo && freqMHz <= k.hi) {
+      foundKRAP = k;
+      break;
+    }
+  }
+
+  panel.className = 'result-panel visible';
+
+  if (!foundBand && !foundKRAP) {
+    panel.innerHTML = `<div class="result-card fail">
+      <div class="result-status"><div class="status-dot ng"></div><div class="status-label ng">BUKAN FREKUENSI AMATIR</div></div>
+      <div class="freq-display" style="color:var(--warn)">${formatFreq(freqMHz)}</div>
+      <p class="fail-message">
+        Frekuensi <strong>${formatFreq(freqMHz)}</strong> <strong>tidak termasuk</strong> dalam alokasi pita frekuensi radio amatir maupun Komunikasi Radio Antar Penduduk (KRAP) berdasarkan <strong>PM Kominfo No. 17 Tahun 2018</strong>.
+      </p>
+      <p class="fail-message" style="font-size:13px; color:var(--text-dim)">
+        Frekuensi ini mungkin dialokasikan untuk layanan lain (komersial, pemerintah, dll.) dan tidak boleh digunakan oleh operator radio amatir tanpa izin yang sesuai.
+      </p>
+    </div>`;
+    return;
+  }
+
+  let html = '';
+
+  if (foundBand) {
+    const seg = matchedSegments[0];
+    const catClass = foundBand.cat.toLowerCase().includes('primer') ? 'primer' : 'sekunder';
+
+    html += `<div class="result-card success">
+      <div class="result-status"><div class="status-dot ok"></div><div class="status-label ok">ALOKASI RADIO AMATIR DITEMUKAN</div></div>
+      <div class="freq-display">${formatFreq(freqMHz)}</div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-key">Band</div>
+          <div class="info-val highlight">${foundBand.band}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-key">Kelompok Frekuensi</div>
+          <div class="info-val">${foundBand.freq}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-key">Pita</div>
+          <div class="info-val">${formatFreq(foundBand.lo)} – ${formatFreq(foundBand.hi)}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-key">Kategori</div>
+          <div class="info-val"><span class="badge-category ${catClass}">${foundBand.cat.toUpperCase()}</span></div>
+        </div>
+        ${seg ? `
+        <div class="info-item">
+          <div class="info-key">Mode</div>
+          <div class="info-val seg-mode">${seg.mode}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-key">Lebar Pita Maks.</div>
+          <div class="info-val">${seg.bw >= 1000000 ? (seg.bw/1000000)+'MHz' : seg.bw >= 1000 ? (seg.bw/1000)+'kHz' : seg.bw+'Hz'}</div>
+        </div>` : ''}
+      </div>
+
+      ${seg ? `<div class="info-item" style="padding:14px 16px; background:var(--bg); border:1px solid var(--border); margin-bottom:16px">
+        <div class="info-key">Aplikasi / Peruntukan</div>
+        <div class="info-val" style="font-size:15px; margin-top:4px">${seg.app}</div>
+      </div>` : ''}
+
+      ${matchedSegments.length > 0 ? `
+      <div class="eligibility">
+        <span class="${matchedSegments[0].penegak ? 'elig-badge yes' : 'elig-badge no'}">PENEGAK ${matchedSegments[0].penegak ? '✓' : '✗'}</span>
+        <span class="${matchedSegments[0].penggalang ? 'elig-badge yes' : 'elig-badge no'}">PENGGALANG ${matchedSegments[0].penggalang ? '✓' : '✗'}</span>
+        <span class="${matchedSegments[0].siaga ? 'elig-badge yes' : 'elig-badge no'}">SIAGA ${matchedSegments[0].siaga ? '✓' : '✗'}</span>
+      </div>` : ''}
+    </div>`;
+
+    // Show all segments of this band
+    if (foundBand.segments.length > 1) {
+      html += `<div class="result-card" style="padding-bottom:20px">
+        <div class="segments-title">▸ SEMUA SEGMEN PADA PITA ${foundBand.band}</div>
+        <div class="segment-row header">
+          <span>Frekuensi</span>
+          <span>Mode</span>
+          <span>Lebar Pita</span>
+          <span>Aplikasi</span>
+        </div>`;
+      for (const s of foundBand.segments) {
+        const isMatch = freqMHz >= s.lo && freqMHz <= s.hi;
+        html += `<div class="segment-row ${isMatch ? 'match' : ''}">
+          <span class="seg-freq">${formatFreq(s.lo)}${s.lo !== s.hi ? ' – ' + formatFreq(s.hi) : ''}</span>
+          <span class="seg-mode">${s.mode}</span>
+          <span>${s.bw >= 1000000 ? (s.bw/1000000)+'MHz' : s.bw >= 1000 ? (s.bw/1000)+'kHz' : s.bw+'Hz'}</span>
+          <span class="seg-app">${s.app}</span>
+        </div>`;
+      }
+      html += `</div>`;
+    }
+  }
+
+  if (foundKRAP) {
+    html += `<div class="result-card" style="border-color:rgba(255,107,53,0.4); background:linear-gradient(135deg,rgba(255,107,53,0.05) 0%,var(--surface) 40%)">
+      <div class="result-status"><div class="status-dot" style="background:var(--accent3);box-shadow:0 0 8px var(--accent3)"></div>
+        <div class="status-label" style="color:var(--accent3)">KOMUNIKASI RADIO ANTAR PENDUDUK (KRAP)</div>
+      </div>
+      <p style="font-size:14px; color:var(--text); line-height:1.7">
+        Frekuensi <strong style="color:var(--accent3)">${formatFreq(freqMHz)}</strong> juga berada dalam alokasi <strong>KRAP (Komunikasi Radio Antar Penduduk)</strong>:<br>
+        <span style="color:var(--text-dim); font-size:13px; margin-top:6px; display:block">${foundKRAP.desc}</span>
+      </p>
+    </div>`;
+  }
+
+  html += `<div class="keterangan">
+    <strong style="color:var(--text)">Catatan:</strong> Kategori <span style="color:var(--primer)">PRIMER</span> berarti radio amatir adalah pengguna utama pada pita tersebut.
+    Kategori <span style="color:var(--sekunder)">SEKUNDER</span> berarti radio amatir tidak boleh menyebabkan interferensi kepada pengguna primer dan tidak berhak atas perlindungan dari interferensi.
+    Izin operasional tetap diperlukan sesuai ketentuan yang berlaku.
+  </div>`;
+
+  panel.innerHTML = html;
+}
+
+// Enter key
+document.getElementById('freqInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') lookup();
+});
+
+// Quick reference chips
+const chips = [
+  { label: '135.7 kHz (2200m)', val: 135.7, unit: 'kHz' },
+  { label: '1.800 MHz (160m)', val: 1.8, unit: 'MHz' },
+  { label: '3.500 MHz (80m)', val: 3.5, unit: 'MHz' },
+  { label: '7.000 MHz (40m)', val: 7.0, unit: 'MHz' },
+  { label: '14.000 MHz (20m)', val: 14.0, unit: 'MHz' },
+  { label: '21.000 MHz (15m)', val: 21.0, unit: 'MHz' },
+  { label: '28.000 MHz (10m)', val: 28.0, unit: 'MHz' },
+  { label: '50.000 MHz (6m)', val: 50.0, unit: 'MHz' },
+  { label: '144.000 MHz (2m)', val: 144.0, unit: 'MHz' },
+  { label: '145.000 MHz (2m)', val: 145.0, unit: 'MHz' },
+  { label: '430.000 MHz (70cm)', val: 430.0, unit: 'MHz' },
+  { label: '1.240 GHz (23cm)', val: 1.240, unit: 'GHz' },
+  { label: '100 MHz (bukan amatir)', val: 100.0, unit: 'MHz' },
+  { label: '27.065 MHz (KRAP)', val: 27.065, unit: 'MHz' },
+];
+
+const chipsEl = document.getElementById('bandChips');
+chips.forEach(c => {
+  const div = document.createElement('div');
+  div.className = 'band-chip';
+  div.textContent = c.label;
+  div.onclick = () => {
+    document.getElementById('freqInput').value = c.val;
+    document.getElementById('unitSelect').value = c.unit;
+    lookup();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  chipsEl.appendChild(div);
+});
+</script>
+</body>
+</html>
